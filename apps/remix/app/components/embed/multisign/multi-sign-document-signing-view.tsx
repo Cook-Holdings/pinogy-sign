@@ -35,11 +35,9 @@ interface MultiSignDocumentSigningViewProps {
   recipientId: number;
   onBack: () => void;
   onDocumentCompleted?: (data: { token: string; documentId: number; recipientId: number }) => void;
-  onDocumentRejected?: (data: { token: string; documentId: number; recipientId: number; reason: string }) => void;
   onDocumentError?: () => void;
   onDocumentReady?: () => void;
   isNameLocked?: boolean;
-  allowDocumentRejection?: boolean;
 }
 
 export const MultiSignDocumentSigningView = ({

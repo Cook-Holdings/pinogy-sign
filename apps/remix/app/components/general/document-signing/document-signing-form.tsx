@@ -66,12 +66,24 @@ export const DocumentSigningForm = ({
   // Cancel is a browser Back. Opened as the first page — the pinogy-tablet
   // WebView, or a link opened in a new tab — there is nothing to go back to,
   // and upstream rendered it disabled, which customers read as a broken button.
+  //
+  // `window.history.length` cannot tell: it counts every entry in the tab,
+  // including those AFTER this one and those from a failed load. The tablet's
+  // Retry reloads the signing URL in the same WebView, so the length is 2 and
+  // Cancel would go back to the error page on a screen with no back button.
+  // React Router stamps its own position into `history.state.idx`; a page
+  // loaded fresh has none, so it is 0 there and > 0 only after an in-app
+  // navigation, where Back lands on a page of this app.
+  //
   // Read after mount: `window` does not exist on the server, and reading it
   // during render makes the server HTML and the first client render disagree.
   const [canGoBack, setCanGoBack] = useState(false);
 
   useEffect(() => {
-    setCanGoBack(window.history.length > 1);
+    const state: unknown = window.history.state;
+    const idx = state && typeof state === 'object' && 'idx' in state ? Number(state.idx) : 0;
+
+    setCanGoBack(idx > 0);
   }, []);
 
   const assistantForm = useForm<{ selectedSignerId: number | undefined }>({
