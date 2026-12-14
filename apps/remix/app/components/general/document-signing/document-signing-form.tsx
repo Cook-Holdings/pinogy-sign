@@ -15,7 +15,7 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
 import { type Field, type Recipient, RecipientRole } from '@prisma/client';
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 
@@ -62,6 +62,17 @@ export const DocumentSigningForm = ({
   const [validateUninsertedFields, setValidateUninsertedFields] = useState(false);
   const [isConfirmationDialogOpen, setIsConfirmationDialogOpen] = useState(false);
   const [isAssistantSubmitting, setIsAssistantSubmitting] = useState(false);
+
+  // Cancel is a browser Back. Opened as the first page — the pinogy-tablet
+  // WebView, or a link opened in a new tab — there is nothing to go back to,
+  // and upstream rendered it disabled, which customers read as a broken button.
+  // Read after mount: `window` does not exist on the server, and reading it
+  // during render makes the server HTML and the first client render disagree.
+  const [canGoBack, setCanGoBack] = useState(false);
+
+  useEffect(() => {
+    setCanGoBack(window.history.length > 1);
+  }, []);
 
   const assistantForm = useForm<{ selectedSignerId: number | undefined }>({
     defaultValues: {
@@ -125,16 +136,17 @@ export const DocumentSigningForm = ({
             <div className="-mx-2 flex flex-1 flex-col gap-4 overflow-y-auto px-2">
               <div className="flex flex-1 flex-col gap-y-4" />
               <div className="flex flex-col gap-4 md:flex-row">
-                <Button
-                  type="button"
-                  className="w-full bg-black/5 hover:bg-black/10 dark:bg-muted dark:hover:bg-muted/80"
-                  variant="secondary"
-                  size="lg"
-                  disabled={typeof window !== 'undefined' && window.history.length <= 1}
-                  onClick={async () => navigate(-1)}
-                >
-                  <Trans>Cancel</Trans>
-                </Button>
+                {canGoBack && (
+                  <Button
+                    type="button"
+                    className="w-full bg-black/5 hover:bg-black/10 dark:bg-muted dark:hover:bg-muted/80"
+                    variant="secondary"
+                    size="lg"
+                    onClick={async () => navigate(-1)}
+                  >
+                    <Trans>Cancel</Trans>
+                  </Button>
+                )}
 
                 <DocumentSigningCompleteDialog
                   isSubmitting={isSubmitting}
@@ -261,16 +273,17 @@ export const DocumentSigningForm = ({
               </fieldset>
 
               <div className="mt-6 flex flex-col gap-4 md:flex-row">
-                <Button
-                  type="button"
-                  className="w-full bg-black/5 hover:bg-black/10 dark:bg-muted dark:hover:bg-muted/80"
-                  variant="secondary"
-                  size="lg"
-                  disabled={typeof window !== 'undefined' && window.history.length <= 1}
-                  onClick={async () => navigate(-1)}
-                >
-                  <Trans>Cancel</Trans>
-                </Button>
+                {canGoBack && (
+                  <Button
+                    type="button"
+                    className="w-full bg-black/5 hover:bg-black/10 dark:bg-muted dark:hover:bg-muted/80"
+                    variant="secondary"
+                    size="lg"
+                    onClick={async () => navigate(-1)}
+                  >
+                    <Trans>Cancel</Trans>
+                  </Button>
+                )}
 
                 <DocumentSigningCompleteDialog
                   isSubmitting={isSubmitting || isAssistantSubmitting}

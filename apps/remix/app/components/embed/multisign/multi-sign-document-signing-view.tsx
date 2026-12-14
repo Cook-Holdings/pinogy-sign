@@ -28,7 +28,6 @@ import { match, P } from 'ts-pattern';
 import PDFViewerLazy from '~/components/general/pdf-viewer/pdf-viewer-lazy';
 
 import { useRequiredDocumentSigningContext } from '../../general/document-signing/document-signing-provider';
-import { DocumentSigningRejectDialog } from '../../general/document-signing/document-signing-reject-dialog';
 import { EmbedDocumentFields } from '../embed-document-fields';
 
 interface MultiSignDocumentSigningViewProps {
@@ -48,11 +47,9 @@ export const MultiSignDocumentSigningView = ({
   recipientId,
   onBack,
   onDocumentCompleted,
-  onDocumentRejected,
   onDocumentError,
   onDocumentReady,
   isNameLocked = false,
-  allowDocumentRejection = false,
 }: MultiSignDocumentSigningViewProps) => {
   const { _ } = useLingui();
   const { toast } = useToast();
@@ -157,17 +154,6 @@ export const MultiSignDocumentSigningView = ({
     setIsExpanded(false);
   };
 
-  const onRejected = (reason: string) => {
-    if (onDocumentRejected && document) {
-      onDocumentRejected({
-        token,
-        documentId: document.id,
-        recipientId,
-        reason,
-      });
-    }
-  };
-
   return (
     <div className="min-h-screen bg-background">
       <div className="relative h-full w-full p-8">
@@ -200,12 +186,6 @@ export const MultiSignDocumentSigningView = ({
                   <X className="h-5 w-5" />
                 </Button>
               </div>
-
-              {allowDocumentRejection && (
-                <div className="embed--Actions mt-8 mb-4 flex w-full flex-row-reverse items-baseline justify-between">
-                  <DocumentSigningRejectDialog documentId={document.id} token={token} onRejected={onRejected} />
-                </div>
-              )}
 
               <div className="embed--DocumentContainer relative mx-auto mt-8 flex w-full max-w-screen-xl flex-col gap-x-6 gap-y-12 md:flex-row">
                 <div

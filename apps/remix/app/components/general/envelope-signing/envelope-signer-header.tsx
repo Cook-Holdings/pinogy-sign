@@ -1,4 +1,3 @@
-import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
 import { Badge } from '@documenso/ui/primitives/badge';
 import { Button } from '@documenso/ui/primitives/button';
 import {
@@ -9,8 +8,8 @@ import {
 } from '@documenso/ui/primitives/dropdown-menu';
 import { Separator } from '@documenso/ui/primitives/separator';
 import { Plural, Trans } from '@lingui/react/macro';
-import { EnvelopeType, RecipientRole } from '@prisma/client';
-import { BanIcon, DownloadCloudIcon } from 'lucide-react';
+import { RecipientRole } from '@prisma/client';
+import { DownloadCloudIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import { match } from 'ts-pattern';
 
@@ -19,7 +18,6 @@ import { useEmbedSigningContext } from '~/components/embed/embed-signing-context
 import { BrandingLogo } from '~/components/general/branding-logo';
 
 import { BrandingLogoIcon } from '../branding-logo-icon';
-import { DocumentSigningRejectDialog } from '../document-signing/document-signing-reject-dialog';
 import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
 import { EnvelopeSignerCompleteDialog } from './envelope-signing-complete-dialog';
 
@@ -89,8 +87,6 @@ export const EnvelopeSignerHeader = () => {
 const MobileDropdownMenu = () => {
   const { envelope, recipient } = useRequiredEnvelopeSigningContext();
 
-  const { allowDocumentRejection } = useEmbedSigningContext() || {};
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -114,21 +110,6 @@ const MobileDropdownMenu = () => {
             </DropdownMenuItem>
           }
         />
-
-        {envelope.type === EnvelopeType.DOCUMENT && allowDocumentRejection !== false && (
-          <DocumentSigningRejectDialog
-            documentId={mapSecondaryIdToDocumentId(envelope.secondaryId)}
-            token={recipient.token}
-            trigger={
-              <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
-                <div>
-                  <BanIcon className="mr-2 h-4 w-4" />
-                  <Trans>Reject</Trans>
-                </div>
-              </DropdownMenuItem>
-            }
-          />
-        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
