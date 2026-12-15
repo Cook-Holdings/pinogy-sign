@@ -73,7 +73,6 @@ export default function MultisignPage() {
   // Additional state for embed functionality
   const [hasFinishedInit, setHasFinishedInit] = useState(false);
   const [isNameLocked, setIsNameLocked] = useState(false);
-  const [allowDocumentRejection, setAllowDocumentRejection] = useState(false);
   const [showOtherRecipientsCompletedFields, setShowOtherRecipientsCompletedFields] = useState(false);
   const [embedFullName, setEmbedFullName] = useState('');
 
@@ -104,24 +103,6 @@ export default function MultisignPage() {
             token: data.token,
             documentId: data.documentId,
             recipientId: data.recipientId,
-          },
-        },
-        '*',
-      );
-    }
-  };
-
-  const onDocumentRejected = (data: { token: string; documentId: number; recipientId: number; reason: string }) => {
-    // Send postMessage for document rejection
-    if (window.parent) {
-      window.parent.postMessage(
-        {
-          action: 'document-rejected',
-          data: {
-            token: data.token,
-            documentId: data.documentId,
-            recipientId: data.recipientId,
-            reason: data.reason,
           },
         },
         '*',
@@ -199,7 +180,6 @@ export default function MultisignPage() {
       // Since a recipient can be provided a name we can lock it without requiring
       // a to be provided by the parent application, unlike direct templates.
       setIsNameLocked(!!data.lockName);
-      setAllowDocumentRejection(!!data.allowDocumentRejection);
       setShowOtherRecipientsCompletedFields(!!data.showOtherRecipientsCompletedFields);
 
       if (data.darkModeDisabled) {
@@ -250,7 +230,6 @@ export default function MultisignPage() {
                 recipientId={selectedRecipient.id}
                 onBack={onBackToDocumentList}
                 onDocumentCompleted={onDocumentCompleted}
-                onDocumentRejected={onDocumentRejected}
                 onDocumentError={onDocumentError}
                 onDocumentReady={onDocumentReady}
                 isNameLocked={isNameLocked}
