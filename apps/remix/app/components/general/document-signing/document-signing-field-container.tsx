@@ -137,7 +137,8 @@ export const DocumentSigningFieldContainer = ({
         </button>
       )}
 
-      {type !== 'Checkbox' && field.inserted && !loading && !readOnlyField && (
+      {/* Checkbox and radio options stay tappable after signing, so nothing may cover them. */}
+      {type !== 'Checkbox' && type !== 'Radio' && field.inserted && !loading && !readOnlyField && (
         <Tooltip delayDuration={0}>
           <TooltipTrigger asChild>
             <button className="absolute inset-0 z-10" onClick={onRemoveSignedFieldClick}></button>
