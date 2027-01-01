@@ -115,7 +115,9 @@ export const signFieldWithToken = async ({
     throw new Error(`Recipient ${recipient.id} has already signed`);
   }
 
-  if (field.inserted) {
+  // A radio answer may be replaced in one step. Removing it first would leave a moment with no
+  // answer, in which the document could be completed blank.
+  if (field.inserted && field.type !== FieldType.RADIO) {
     throw new Error(`Field ${fieldId} has already been inserted`);
   }
 
